@@ -1368,7 +1368,7 @@ function renderChur(){
   $('cList').innerHTML=ents.length?ents.map(([k,x])=>{
     const it=itensList.find(i=>i.id===x.i);
     const lbl=it?it.n:(x.in||x.i);
-    return '<div class="pr"><span>'+pdEsc(x.n)+'<small>'+pdEsc(lbl)+' • '+fmtR(x.v)+'</small></span><span style="display:flex;gap:6px;align-items:center"><span class="chp '+(x.ok?'k':'w')+'">'+(x.ok?'✅ recebido':'⏳ a conferir')+'</span><button type="button" class="btn bsm" onclick="togglePg(\''+k+'\')">✔</button><button type="button" class="btn bsm" onclick="rmPg(\''+k+'\')">🗑</button></span></div>';
+    return '<div class="pr"><span>'+pdEsc(x.n)+'<small>'+pdEsc(lbl)+' • '+fmtR(x.v)+(x.t?' • '+quandoDe(x):'')+'</small></span><span style="display:flex;gap:6px;align-items:center"><span class="chp '+(x.ok?'k':'w')+'">'+(x.ok?'✅ recebido':'⏳ a conferir')+'</span><button type="button" class="btn bsm" onclick="togglePg(\''+k+'\')">✔</button><button type="button" class="btn bsm" onclick="rmPg(\''+k+'\')">🗑</button></span></div>';
   }).join(''):'<div class="mutp">Nenhum pagamento informado ainda.</div>';
   $('cCont').textContent=Object.keys(cont).length?'Quantidade: '+Object.entries(cont).map(([lbl,n])=>n+'× '+lbl).join(' • '):'';
   fillNomes();
@@ -1381,9 +1381,11 @@ function copiarTxt(t){if(navigator.clipboard&&navigator.clipboard.writeText)navi
 function mesNome(){const d=moDate();return MESES[d.getMonth()]+' de '+d.getFullYear()}
 function pagamentos(){return Object.values(churData||{}).sort((a,b)=>(a.t||0)-(b.t||0))}
 function itemDe(x){const it=itensList.find(i=>i.id===x.i);return x.in||(it?it.n:x.i)}
+function horaDe(x){return x.t?new Date(x.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}
+function quandoDe(x){return x.t?new Date(x.t).toLocaleDateString('pt-BR')+' '+horaDe(x):''}
 function copiarRel(){
   if(!carregado())return;let ok=0,wt=0;
-  const l=pagamentos().map(x=>{if(x.ok)ok+=x.v;else wt+=x.v;return (x.ok?'✅ ':'⏳ ')+x.n+' - '+itemDe(x)+' - '+fmtR(x.v)});
+  const l=pagamentos().map(x=>{if(x.ok)ok+=x.v;else wt+=x.v;return (x.ok?'✅ ':'⏳ ')+x.n+' - '+itemDe(x)+' - '+fmtR(x.v)+(x.t?' - '+quandoDe(x):'')});
   copiarTxt('💰 Financeiro - '+mesNome()+'\nRecebido: '+fmtR(ok)+'\nA conferir: '+fmtR(wt)+'\n\n'+(l.join('\n')||'Sem pagamentos.'));
 }
 function baixarRel(){
@@ -1391,14 +1393,14 @@ function baixarRel(){
   if(typeof XLSX==='undefined')return toast('Excel indisponível. Verifique a internet e recarregue.');
   const lista=pagamentos();if(!lista.length)return toast('Nenhum pagamento neste mês.');
   let ok=0,wt=0;
-  const rows=[['Nome','Item','Valor (R$)','Situação','Data']];
-  lista.forEach(x=>{if(x.ok)ok+=x.v;else wt+=x.v;rows.push([x.n,itemDe(x),x.v/100,x.ok?'Recebido':'A conferir',x.t?new Date(x.t).toLocaleDateString('pt-BR'):''])});
+  const rows=[['Nome','Item','Valor (R$)','Situação','Data','Horário']];
+  lista.forEach(x=>{if(x.ok)ok+=x.v;else wt+=x.v;rows.push([x.n,itemDe(x),x.v/100,x.ok?'Recebido':'A conferir',x.t?new Date(x.t).toLocaleDateString('pt-BR'):'',horaDe(x)])});
   const fim=rows.length;
   rows.push([],['Recebido','',ok/100],['A conferir','',wt/100],['Total','',(ok+wt)/100]);
   const ws=XLSX.utils.aoa_to_sheet(rows);
   for(let r=2;r<=rows.length;r++){const c=ws['C'+r];if(c&&c.t==='n')c.z='#,##0.00'}
-  ws['!cols']=[{wch:28},{wch:34},{wch:12},{wch:12},{wch:12}];
-  ws['!autofilter']={ref:'A1:E'+fim};
+  ws['!cols']=[{wch:28},{wch:34},{wch:12},{wch:12},{wch:12},{wch:10}];
+  ws['!autofilter']={ref:'A1:F'+fim};
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Pagamentos');
   XLSX.writeFile(wb,'financeiro-'+moKey()+'.xlsx');
 }
