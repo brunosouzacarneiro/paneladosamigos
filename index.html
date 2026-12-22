@@ -95,7 +95,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--pri)}
 
 /* ===== Páginas novas: início, presença, churrasco ===== */
 .pv{display:none}
-body[data-v=home] #v-home,body[data-v=presenca] #v-presenca,body[data-v=churrasco] #v-churrasco{display:block}
+body[data-v=home] #v-home,body[data-v=presenca] #v-presenca,body[data-v=churrasco] #v-churrasco,body[data-v=financeiro] #v-financeiro{display:block}
 body:not([data-v=jogo]) .hdr,body:not([data-v=jogo]) main.wrap,body:not([data-v=jogo]) .bnav{display:none}
 body:not([data-v=jogo]){padding-bottom:24px}
 .vh{position:sticky;top:0;z-index:50;background:linear-gradient(135deg,#0b2818,#123c24);border-bottom:1px solid var(--bd);padding:11px 14px;display:flex;align-items:center;gap:10px}
@@ -168,25 +168,9 @@ textarea.pxc{font-size:12px;height:84px;word-break:break-all}
 </section>
 
 <section class="pv" id="v-churrasco">
-  <div class="vh"><button type="button" class="btn bsm" onclick="go('home')">←</button><h1>Pagamento</h1><button type="button" class="btn bsm" onclick="toggleAdminResenha()">⚙️ Itens</button></div>
+  <div class="vh"><button type="button" class="btn bsm" onclick="go('home')">←</button><h1>Pagamento</h1><button type="button" class="btn bsm" onclick="openFin()">🔒 Financeiro</button></div>
   <div class="vw">
-    <div class="wk"><button type="button" class="btn bsm" onclick="moMove(-1)">‹</button><b id="moLbl"></b><button type="button" class="btn bsm" onclick="moMove(1)">›</button></div>
-    <div class="card" id="cAdminBox" style="display:none">
-      <div class="chd"><p class="pvt" style="margin:0">⚙️ Cadastro de itens (Admin)</p><button type="button" class="btn bsm" onclick="toggleAdminResenha()">Fechar</button></div>
-      <label class="hlp" style="display:block;margin-bottom:4px">Nome do item</label>
-      <input type="text" id="itNome" placeholder="Ex: Churrasco + Chopp" maxlength="60" autocomplete="off">
-      <label class="hlp" style="display:block;margin:8px 0 4px">Descrição (opcional)</label>
-      <input type="text" id="itDesc" placeholder="Ex: Churrasco, chopp, refri..." maxlength="140" autocomplete="off">
-      <label class="hlp" style="display:block;margin:8px 0 4px">Valor (R$)</label>
-      <input type="text" inputmode="decimal" id="itValor" placeholder="Ex: 50,00" autocomplete="off">
-      <div class="row" style="margin-top:10px">
-        <button type="button" class="btn bpri" style="flex:1" id="btnSaveItem" onclick="saveItem()">➕ Cadastrar item</button>
-        <button type="button" class="btn" id="btnCancelItem" style="display:none" onclick="cancelEditItem()">Cancelar</button>
-      </div>
-      <hr style="border:0;border-top:1px solid var(--bd);margin:12px 0">
-      <p class="pvt">Itens cadastrados</p>
-      <div id="cItensList"></div>
-    </div>
+    <div class="wk"><button type="button" class="btn bsm" onclick="moMove(-1)">‹</button><b class="moLbl"></b><button type="button" class="btn bsm" onclick="moMove(1)">›</button></div>
     <div class="card">
       <p class="pvt">Seu nome</p>
       <input type="text" id="cNome" list="dlNomes" placeholder="Digite seu nome" autocomplete="off" oninput="saveNome(this.value)">
@@ -204,16 +188,45 @@ textarea.pxc{font-size:12px;height:84px;word-break:break-all}
       <p class="mutp" style="margin:10px 0 8px">Pague no app do seu banco (QR Code ou copia e cola) e depois toque abaixo:</p>
       <button type="button" class="btn bok" style="width:100%" id="btnPaguei" onclick="jaPaguei()">✅ Já paguei</button>
     </div>
+    </div>
+</section>
+<datalist id="dlNomes"></datalist>
+
+<section class="pv" id="v-financeiro">
+  <div class="vh"><button type="button" class="btn bsm" onclick="go('churrasco')">←</button><h1>Financeiro</h1><button type="button" class="btn bsm" onclick="sairFin()">Sair</button></div>
+  <div class="vw">
+    <div class="wk"><button type="button" class="btn bsm" onclick="moMove(-1)">‹</button><b class="moLbl"></b><button type="button" class="btn bsm" onclick="moMove(1)">›</button></div>
     <div class="card">
       <p class="pvt">Pagamentos deste mês</p>
       <div class="sum"><div><span class="mutp">Recebido</span><b id="sumOk">R$ 0,00</b></div><div><span class="mutp">A conferir</span><b id="sumWait">R$ 0,00</b></div></div>
       <div id="cList"></div>
       <p class="mutp" style="margin:10px 0 0" id="cCont"></p>
-      <p class="mutp" style="margin:6px 0 0">Organizador: toque em ✔ para marcar como recebido ou em ⚙️ Itens para cadastrar (pede o PIN).</p>
+    </div>
+    <div class="card">
+      <p class="pvt">Relatório do mês</p>
+      <div class="row">
+        <button type="button" class="btn" style="flex:1" onclick="copiarRel()">📋 Copiar resumo</button>
+        <button type="button" class="btn bpri" style="flex:1" onclick="baixarRel()">⬇️ Baixar Excel</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chd"><p class="pvt" style="margin:0">⚙️ Cadastro de itens</p></div>
+      <label class="hlp" style="display:block;margin-bottom:4px">Nome do item</label>
+      <input type="text" id="itNome" placeholder="Ex: Churrasco + Chopp" maxlength="60" autocomplete="off">
+      <label class="hlp" style="display:block;margin:8px 0 4px">Descrição (opcional)</label>
+      <input type="text" id="itDesc" placeholder="Ex: Churrasco, chopp, refri..." maxlength="140" autocomplete="off">
+      <label class="hlp" style="display:block;margin:8px 0 4px">Valor (R$)</label>
+      <input type="text" inputmode="decimal" id="itValor" placeholder="Ex: 50,00" autocomplete="off">
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn bpri" style="flex:1" id="btnSaveItem" onclick="saveItem()">➕ Cadastrar item</button>
+        <button type="button" class="btn" id="btnCancelItem" style="display:none" onclick="cancelEditItem()">Cancelar</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--bd);margin:12px 0">
+      <p class="pvt">Itens cadastrados</p>
+      <div id="cItensList"></div>
     </div>
   </div>
 </section>
-<datalist id="dlNomes"></datalist>
 
 <main class="wrap">
   <div id="jsWarning" class="wrn">⚠️ <strong>Arquivo incompleto ou bloqueado:</strong> confira se copiou até <code>&lt;/html&gt;</code> no final e abra pelo <strong>Google Chrome</strong>.</div>
@@ -476,6 +489,7 @@ textarea.pxc{font-size:12px;height:84px;word-break:break-all}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 if($('jsWarning'))$('jsWarning').style.display='none';
@@ -1177,16 +1191,16 @@ const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agos
 function moDate(){const d=new Date();return new Date(d.getFullYear(),d.getMonth()+moOff,1,12,0,0)}
 function moKey(){const d=moDate();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function moLabel(){const d=moDate();return MESES[d.getMonth()]+' de '+d.getFullYear()+(moOff===0?' (atual)':'')}
-function moRender(){if($('moLbl'))$('moLbl').textContent=moLabel()}
+function moRender(){document.querySelectorAll('.moLbl').forEach(e=>e.textContent=moLabel())}
 function moMove(d){moOff+=d;moRender();resetPix();bindChur()}
 
 /* navegação */
-function route(){const h=(location.hash||'').slice(1);document.body.dataset.v=['jogo','presenca','churrasco'].includes(h)?h:'home';window.scrollTo(0,0);if($('pNome')&&!$('pNome').value)$('pNome').value=getNome();if($('cNome')&&!$('cNome').value)$('cNome').value=getNome()}
+function route(){const h=(location.hash||'').slice(1);document.body.dataset.v=['jogo','presenca','churrasco'].includes(h)?h:(h==='financeiro'&&orgOk?h:'home');window.scrollTo(0,0);if($('pNome')&&!$('pNome').value)$('pNome').value=getNome();if($('cNome')&&!$('cNome').value)$('cNome').value=getNome()}
 function go(v){if(v==='home'){history.pushState(null,'',location.pathname+location.search)}else{location.hash=v}route()}
 window.addEventListener('hashchange',route);window.addEventListener('popstate',route);
 
 /* dados */
-let presData={},churData={},presRef=null,churRef=null,itensRef=null,orgOk=false,adminOpen=false,editItemId=null;
+let presData={},churData={},presRef=null,churRef=null,itensRef=null,orgOk=false,editItemId=null;
 function bindPres(){
   const db=DB();
   if(presRef){presRef.off();presRef=null}
@@ -1197,9 +1211,9 @@ function bindPres(){
 function bindChur(){
   const db=DB();
   if(churRef){churRef.off();churRef=null}
-  churData={};renderChur();
+  churData={};churOk=false;renderChur();
   if(!db)return;
-  churRef=db.ref('panela/churrasco/'+moKey());churRef.on('value',s=>{churData=s.val()||{};renderChur()});
+  churRef=db.ref('panela/churrasco/'+moKey());churRef.on('value',s=>{churData=s.val()||{};churOk=true;renderChur()});
 }
 function bindItens(){
   const db=DB();
@@ -1248,11 +1262,8 @@ function parseCentavos(s){
   const v=parseFloat(s);
   return isNaN(v)||v<=0?0:Math.round(v*100);
 }
-function toggleAdminResenha(){
-  if(adminOpen){adminOpen=false;$('cAdminBox').style.display='none';cancelEditItem();return}
-  if(!askOrg())return;
-  adminOpen=true;$('cAdminBox').style.display='block';renderAdminItens();
-}
+function openFin(){if(!askOrg())return;renderAdminItens();renderChur();go('financeiro')}
+function sairFin(){orgOk=false;cancelEditItem();go('home');toast('Área financeira bloqueada.')}
 function saveItem(){
   if(!askOrg())return;
   const n=$('itNome').value.trim(),d=$('itDesc').value.trim(),v=parseCentavos($('itValor').value);
@@ -1320,7 +1331,7 @@ function qrSvg(text){
 function gerarPix(){
   if(!nomeDe('cNome'))return;
   const it=itensList.find(x=>x.id===$('cItem').value);
-  if(!it)return toast('Nenhum item disponível. Cadastre um item em ⚙️ Itens.');
+  if(!it)return toast('Nenhum item disponível. Cadastre um item na área Financeiro.');
   const code=pixPayload(PIX_KEY,it.v/100,PIX_NOME,PIX_CIDADE);
   $('pixVal').textContent=fmtR(it.v)+' • '+it.n;
   $('pixQr').innerHTML=qrSvg(code);
@@ -1361,6 +1372,35 @@ function renderChur(){
   }).join(''):'<div class="mutp">Nenhum pagamento informado ainda.</div>';
   $('cCont').textContent=Object.keys(cont).length?'Quantidade: '+Object.entries(cont).map(([lbl,n])=>n+'× '+lbl).join(' • '):'';
   fillNomes();
+}
+
+/* relatório */
+let churOk=false;
+function carregado(){if(churOk)return true;toast('Ainda carregando. Tente em instantes.');return false}
+function copiarTxt(t){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast('📋 Copiado!')).catch(()=>legacyCopy(t));else legacyCopy(t)}
+function mesNome(){const d=moDate();return MESES[d.getMonth()]+' de '+d.getFullYear()}
+function pagamentos(){return Object.values(churData||{}).sort((a,b)=>(a.t||0)-(b.t||0))}
+function itemDe(x){const it=itensList.find(i=>i.id===x.i);return x.in||(it?it.n:x.i)}
+function copiarRel(){
+  if(!carregado())return;let ok=0,wt=0;
+  const l=pagamentos().map(x=>{if(x.ok)ok+=x.v;else wt+=x.v;return (x.ok?'✅ ':'⏳ ')+x.n+' - '+itemDe(x)+' - '+fmtR(x.v)});
+  copiarTxt('💰 Financeiro - '+mesNome()+'\nRecebido: '+fmtR(ok)+'\nA conferir: '+fmtR(wt)+'\n\n'+(l.join('\n')||'Sem pagamentos.'));
+}
+function baixarRel(){
+  if(!carregado())return;
+  if(typeof XLSX==='undefined')return toast('Excel indisponível. Verifique a internet e recarregue.');
+  const lista=pagamentos();if(!lista.length)return toast('Nenhum pagamento neste mês.');
+  let ok=0,wt=0;
+  const rows=[['Nome','Item','Valor (R$)','Situação','Data']];
+  lista.forEach(x=>{if(x.ok)ok+=x.v;else wt+=x.v;rows.push([x.n,itemDe(x),x.v/100,x.ok?'Recebido':'A conferir',x.t?new Date(x.t).toLocaleDateString('pt-BR'):''])});
+  const fim=rows.length;
+  rows.push([],['Recebido','',ok/100],['A conferir','',wt/100],['Total','',(ok+wt)/100]);
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  for(let r=2;r<=rows.length;r++){const c=ws['C'+r];if(c&&c.t==='n')c.z='#,##0.00'}
+  ws['!cols']=[{wch:28},{wch:34},{wch:12},{wch:12},{wch:12}];
+  ws['!autofilter']={ref:'A1:E'+fim};
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Pagamentos');
+  XLSX.writeFile(wb,'financeiro-'+moKey()+'.xlsx');
 }
 fillItens();wkRender();moRender();$('cItem').addEventListener('change',showDesc);
 
