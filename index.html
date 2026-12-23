@@ -1159,7 +1159,7 @@ load();
 fbInit();
 
 /* ===== Início / Presença / Churrasco ===== */
-const PIX_KEY='57396040000111',PIX_NOME='PANELA DOS AMIGOS',PIX_CIDADE='BRASIL',PIN_ORG='1234';
+const PIX_KEY='57396040000111',PIX_NOME='PANELA DOS AMIGOS',PIX_CIDADE='BRASIL',PIN_ORG='5739';
 let itensList=[];
 /*PIXSTART*/
 function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021):(c<<1);c&=0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
@@ -1205,7 +1205,7 @@ window.addEventListener('hashchange',route);window.addEventListener('popstate',r
 /* dados */
 const AREAS={
   churrasco:{titulo:'Pagamento',tituloFin:'Financeiro',fin:'financeiro',pin:PIN_ORG,chave:PIX_KEY,legenda:'CNPJ 57.396.040/0001-11',itens:'panela/resenha_itens',pags:'panela/churrasco/',arq:'financeiro'},
-  resenha:{titulo:'Resenha',tituloFin:'Financeiro Resenha',fin:'finresenha',pin:'4321',chave:'+5513974107345',legenda:'celular (13) 97410-7345',itens:'panela/loja_resenha/itens',pags:'panela/loja_resenha/pagamentos/',arq:'resenha'}
+  resenha:{titulo:'Resenha',tituloFin:'Financeiro Resenha',fin:'finresenha',pin:'7345',chave:'+5513974107345',legenda:'celular (13) 97410-7345',itens:'panela/loja_resenha/itens',pags:'panela/loja_resenha/pagamentos/',arq:'resenha'}
 };
 let area='churrasco';const finOk={};
 const cfg=()=>AREAS[area];
