@@ -145,6 +145,7 @@ textarea.pxc{font-size:12px;height:84px;word-break:break-all}
     <p class="mutp" style="margin:4px 0 14px">Próximo domingo: <b id="homeSub"></b></p>
     <button type="button" class="hbtn" onclick="go('presenca')"><span class="ic">✅</span><span>Confirmar presença<small id="homeCnt">Vai jogar domingo?</small></span></button>
     <button type="button" class="hbtn" onclick="go('jogo')"><span class="ic">⚽</span><span>Jogo<small>Lista, times, gols e assistências</small></span></button>
+    <button type="button" class="hbtn" onclick="go('resenha')"><span class="ic">🍻</span><span>Resenha<small>Pagamento via Pix</small></span></button>
     <button type="button" class="hbtn" onclick="go('churrasco')"><span class="ic"></span><span>Pagamentos<small>Pagamento via Pix</small></span></button>
   </div>
 </section>
@@ -168,7 +169,7 @@ textarea.pxc{font-size:12px;height:84px;word-break:break-all}
 </section>
 
 <section class="pv" id="v-churrasco">
-  <div class="vh"><button type="button" class="btn bsm" onclick="go('home')">←</button><h1>Pagamento</h1><button type="button" class="btn bsm" onclick="openFin()">🔒 Financeiro</button></div>
+  <div class="vh"><button type="button" class="btn bsm" onclick="go('home')">←</button><h1 id="pagTit">Pagamento</h1><button type="button" class="btn bsm" onclick="openFin()">🔒 Financeiro</button></div>
   <div class="vw">
     <div class="wk"><button type="button" class="btn bsm" onclick="moMove(-1)">‹</button><b class="moLbl"></b><button type="button" class="btn bsm" onclick="moMove(1)">›</button></div>
     <div class="card">
@@ -182,7 +183,7 @@ textarea.pxc{font-size:12px;height:84px;word-break:break-all}
     <div class="card" id="pixBox" style="display:none">
       <div class="pixv" id="pixVal"></div>
       <div class="qrb" id="pixQr"></div>
-      <p class="mutp" style="text-align:center;margin:0 0 8px">Pix para CNPJ 57.396.040/0001-11 • Panela dos Amigos</p>
+      <p class="mutp" style="text-align:center;margin:0 0 8px" id="pixLeg">Pix para CNPJ 57.396.040/0001-11 • Panela dos Amigos</p>
       <textarea class="pxc" id="pixCode" readonly onclick="this.select()"></textarea>
       <button type="button" class="btn" style="width:100%;margin-top:8px" onclick="copiarPix()">📋 Copiar código Pix</button>
       <p class="mutp" style="margin:10px 0 8px">Pague no app do seu banco (QR Code ou copia e cola) e depois toque abaixo:</p>
@@ -193,7 +194,7 @@ textarea.pxc{font-size:12px;height:84px;word-break:break-all}
 <datalist id="dlNomes"></datalist>
 
 <section class="pv" id="v-financeiro">
-  <div class="vh"><button type="button" class="btn bsm" onclick="go('churrasco')">←</button><h1>Financeiro</h1><button type="button" class="btn bsm" onclick="sairFin()">Sair</button></div>
+  <div class="vh"><button type="button" class="btn bsm" onclick="go(area)">←</button><h1 id="finTit">Financeiro</h1><button type="button" class="btn bsm" onclick="sairFin()">Sair</button></div>
   <div class="vw">
     <div class="wk"><button type="button" class="btn bsm" onclick="moMove(-1)">‹</button><b class="moLbl"></b><button type="button" class="btn bsm" onclick="moMove(1)">›</button></div>
     <div class="card">
@@ -1195,11 +1196,26 @@ function moRender(){document.querySelectorAll('.moLbl').forEach(e=>e.textContent
 function moMove(d){moOff+=d;moRender();resetPix();bindChur()}
 
 /* navegação */
-function route(){const h=(location.hash||'').slice(1);document.body.dataset.v=['jogo','presenca','churrasco'].includes(h)?h:(h==='financeiro'&&orgOk?h:'home');window.scrollTo(0,0);if($('pNome')&&!$('pNome').value)$('pNome').value=getNome();if($('cNome')&&!$('cNome').value)$('cNome').value=getNome()}
+function route(){let h=(location.hash||'').slice(1);
+  const k=Object.keys(AREAS).find(x=>x===h||AREAS[x].fin===h);
+  if(k){setArea(k);h=h===k?'churrasco':(finOk[k]?'financeiro':'home')}document.body.dataset.v=['jogo','presenca','churrasco'].includes(h)?h:(h==='financeiro'&&k?h:'home');window.scrollTo(0,0);if($('pNome')&&!$('pNome').value)$('pNome').value=getNome();if($('cNome')&&!$('cNome').value)$('cNome').value=getNome()}
 function go(v){if(v==='home'){history.pushState(null,'',location.pathname+location.search)}else{location.hash=v}route()}
 window.addEventListener('hashchange',route);window.addEventListener('popstate',route);
 
 /* dados */
+const AREAS={
+  churrasco:{titulo:'Pagamento',tituloFin:'Financeiro',fin:'financeiro',pin:PIN_ORG,chave:PIX_KEY,legenda:'CNPJ 57.396.040/0001-11',itens:'panela/resenha_itens',pags:'panela/churrasco/',arq:'financeiro'},
+  resenha:{titulo:'Resenha',tituloFin:'Financeiro Resenha',fin:'finresenha',pin:'4321',chave:'+5513974107345',legenda:'celular (13) 97410-7345',itens:'panela/loja_resenha/itens',pags:'panela/loja_resenha/pagamentos/',arq:'resenha'}
+};
+let area='churrasco';const finOk={};
+const cfg=()=>AREAS[area];
+function askFin(){if(finOk[area])return true;const p=prompt('Senha do '+cfg().tituloFin+':');if(p===cfg().pin){finOk[area]=true;return true}if(p!==null)toast('Senha incorreta');return false}
+function setArea(k){
+  $('pagTit').textContent=AREAS[k].titulo;$('finTit').textContent=AREAS[k].tituloFin;
+  $('pixLeg').textContent='Pix para '+AREAS[k].legenda+' • Panela dos Amigos';
+  if(k===area)return;
+  area=k;itensList=[];moOff=0;cancelEditItem();fillItens();renderAdminItens();resetPix();moRender();bindItens();bindChur();
+}
 let presData={},churData={},presRef=null,churRef=null,itensRef=null,orgOk=false,editItemId=null;
 function bindPres(){
   const db=DB();
@@ -1213,13 +1229,13 @@ function bindChur(){
   if(churRef){churRef.off();churRef=null}
   churData={};churOk=false;renderChur();
   if(!db)return;
-  churRef=db.ref('panela/churrasco/'+moKey());churRef.on('value',s=>{churData=s.val()||{};churOk=true;renderChur()});
+  churRef=db.ref(cfg().pags+moKey());churRef.on('value',s=>{churData=s.val()||{};churOk=true;renderChur()});
 }
 function bindItens(){
   const db=DB();
   if(itensRef){itensRef.off();itensRef=null}
   if(!db)return;
-  itensRef=db.ref('panela/resenha_itens');
+  itensRef=db.ref(cfg().itens);
   itensRef.on('value',s=>{
     const val=s.val()||{};
     itensList=Object.entries(val).map(([id,x])=>({id,n:x.n||'',d:x.d||'',v:+x.v||0,t:x.t||0})).sort((a,b)=>a.t-b.t);
@@ -1262,15 +1278,15 @@ function parseCentavos(s){
   const v=parseFloat(s);
   return isNaN(v)||v<=0?0:Math.round(v*100);
 }
-function openFin(){if(!askOrg())return;renderAdminItens();renderChur();go('financeiro')}
-function sairFin(){orgOk=false;cancelEditItem();go('home');toast('Área financeira bloqueada.')}
+function openFin(){if(!askFin())return;renderAdminItens();renderChur();go(cfg().fin)}
+function sairFin(){finOk[area]=false;cancelEditItem();go('home');toast('Área financeira bloqueada.')}
 function saveItem(){
-  if(!askOrg())return;
+  if(!askFin())return;
   const n=$('itNome').value.trim(),d=$('itDesc').value.trim(),v=parseCentavos($('itValor').value);
   if(!n)return toast('Digite o nome do item');
   if(!v)return toast('Digite um valor válido (ex: 50,00)');
   const db=DB();if(!db)return toast('Sem conexão com o banco.');
-  const ref=db.ref('panela/resenha_itens');
+  const ref=db.ref(cfg().itens);
   if(editItemId){
     const cur=itensList.find(x=>x.id===editItemId);
     ref.child(editItemId).set({n,d,v,t:cur?cur.t:Date.now()}).then(()=>{toast('✅ Item atualizado!');cancelEditItem()}).catch(()=>toast('Erro ao salvar item.'));
@@ -1279,7 +1295,7 @@ function saveItem(){
   }
 }
 function editItem(id){
-  if(!askOrg())return;
+  if(!askFin())return;
   const it=itensList.find(x=>x.id===id);if(!it)return;
   editItemId=id;
   $('itNome').value=it.n;
@@ -1298,10 +1314,10 @@ function cancelEditItem(){
   if($('btnCancelItem'))$('btnCancelItem').style.display='none';
 }
 function rmItem(id){
-  if(!askOrg())return;
+  if(!askFin())return;
   const it=itensList.find(x=>x.id===id);
   if(!confirm('Remover o item "'+(it?it.n:'')+'"?'))return;
-  const db=DB();if(db)db.ref('panela/resenha_itens/'+id).remove().then(()=>{if(editItemId===id)cancelEditItem();toast('Item removido.')});
+  const db=DB();if(db)db.ref(cfg().itens+'/'+id).remove().then(()=>{if(editItemId===id)cancelEditItem();toast('Item removido.')});
 }
 function renderAdminItens(){
   if(!$('cItensList'))return;
@@ -1332,7 +1348,7 @@ function gerarPix(){
   if(!nomeDe('cNome'))return;
   const it=itensList.find(x=>x.id===$('cItem').value);
   if(!it)return toast('Nenhum item disponível. Cadastre um item na área Financeiro.');
-  const code=pixPayload(PIX_KEY,it.v/100,PIX_NOME,PIX_CIDADE);
+  const code=pixPayload(cfg().chave,it.v/100,PIX_NOME,PIX_CIDADE);
   $('pixVal').textContent=fmtR(it.v)+' • '+it.n;
   $('pixQr').innerHTML=qrSvg(code);
   $('pixCode').value=code;
@@ -1351,10 +1367,10 @@ function jaPaguei(){
   if(!it)return toast('Selecione um item válido.');
   const db=DB();if(!db)return toast('Sem conexão com o banco.');
   $('btnPaguei').disabled=true;
-  db.ref('panela/churrasco/'+moKey()).push({n,i:it.id,in:it.n,v:it.v,t:Date.now(),ok:false}).then(()=>{toast('✅ Pagamento informado! O organizador vai conferir.');$('pixBox').style.display='none'}).catch(()=>{$('btnPaguei').disabled=false;toast('Erro ao salvar. Tente de novo.')});
+  db.ref(cfg().pags+moKey()).push({n,i:it.id,in:it.n,v:it.v,t:Date.now(),ok:false}).then(()=>{toast('✅ Pagamento informado! O organizador vai conferir.');$('pixBox').style.display='none'}).catch(()=>{$('btnPaguei').disabled=false;toast('Erro ao salvar. Tente de novo.')});
 }
-function togglePg(k){if(!askOrg())return;const db=DB(),x=churData[k];if(db&&x)db.ref('panela/churrasco/'+moKey()+'/'+k+'/ok').set(!x.ok)}
-function rmPg(k){if(!askOrg())return;if(!confirm('Remover este pagamento da lista?'))return;const db=DB();if(db)db.ref('panela/churrasco/'+moKey()+'/'+k).remove()}
+function togglePg(k){if(!askFin())return;const db=DB(),x=churData[k];if(db&&x)db.ref(cfg().pags+moKey()+'/'+k+'/ok').set(!x.ok)}
+function rmPg(k){if(!askFin())return;if(!confirm('Remover este pagamento da lista?'))return;const db=DB();if(db)db.ref(cfg().pags+moKey()+'/'+k).remove()}
 function renderChur(){
   const ents=Object.entries(churData||{}).sort((a,b)=>(a[1].t||0)-(b[1].t||0));
   let ok=0,wt=0;const cont={};
@@ -1386,7 +1402,7 @@ function quandoDe(x){return x.t?new Date(x.t).toLocaleDateString('pt-BR')+' '+ho
 function copiarRel(){
   if(!carregado())return;let ok=0,wt=0;
   const l=pagamentos().map(x=>{if(x.ok)ok+=x.v;else wt+=x.v;return (x.ok?'✅ ':'⏳ ')+x.n+' - '+itemDe(x)+' - '+fmtR(x.v)+(x.t?' - '+quandoDe(x):'')});
-  copiarTxt('💰 Financeiro - '+mesNome()+'\nRecebido: '+fmtR(ok)+'\nA conferir: '+fmtR(wt)+'\n\n'+(l.join('\n')||'Sem pagamentos.'));
+  copiarTxt('💰 '+cfg().tituloFin+' - '+mesNome()+'\nRecebido: '+fmtR(ok)+'\nA conferir: '+fmtR(wt)+'\n\n'+(l.join('\n')||'Sem pagamentos.'));
 }
 function baixarRel(){
   if(!carregado())return;
@@ -1402,7 +1418,7 @@ function baixarRel(){
   ws['!cols']=[{wch:28},{wch:34},{wch:12},{wch:12},{wch:12},{wch:10}];
   ws['!autofilter']={ref:'A1:F'+fim};
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Pagamentos');
-  XLSX.writeFile(wb,'financeiro-'+moKey()+'.xlsx');
+  XLSX.writeFile(wb,cfg().arq+'-'+moKey()+'.xlsx');
 }
 fillItens();wkRender();moRender();$('cItem').addEventListener('change',showDesc);
 
